@@ -272,7 +272,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Author**: Ayush P G  
 **Project**: BTech CSE Portfolio Project  
-**GitHub**: [yourusername/SENTINEL](https://github.com/yourusername/SENTINEL)
+**GitHub**: (https://github.com/ayussh-dev/SENTINEL)
 
 ---
 

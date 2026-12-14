@@ -127,17 +127,23 @@ class User(Base):
         "APIKey",
         back_populates="user",
     )
+    refresh_tokens: Mapped[list["RefreshToken"]] = relationship(
+        "RefreshToken",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
     promoted_models: Mapped[list["ModelVersion"]] = relationship(
         "ModelVersion",
-        back_populates="promoted_by",
+        back_populates="promoted_by_user",
     )
     deployments: Mapped[list["ModelDeployment"]] = relationship(
         "ModelDeployment",
-        back_populates="deployed_by",
+        foreign_keys="ModelDeployment.deployed_by",
+        back_populates="deployed_by_user",
     )
     updated_configs: Mapped[list["SystemConfig"]] = relationship(
         "SystemConfig",
-        back_populates="updated_by",
+        back_populates="updated_by_user",
     )
 
     def __repr__(self) -> str:

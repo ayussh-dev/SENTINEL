@@ -131,7 +131,11 @@ class ModelVersion(Base):
     )
 
     # Relationships
-    promoted_by_user: Mapped["User | None"] = relationship("User")
+    promoted_by_user: Mapped["User | None"] = relationship(
+        "User",
+        foreign_keys=[promoted_by],
+        back_populates="promoted_models",
+    )
     deployments: Mapped[list["ModelDeployment"]] = relationship(
         "ModelDeployment",
         back_populates="model_version",
@@ -203,8 +207,15 @@ class ModelDeployment(Base):
 
     # Relationships
     model_version: Mapped["ModelVersion"] = relationship("ModelVersion", back_populates="deployments")
-    deployed_by_user: Mapped["User"] = relationship("User", foreign_keys=[deployed_by])
-    rolled_back_by_user: Mapped["User | None"] = relationship("User", foreign_keys=[rolled_back_by])
+    deployed_by_user: Mapped["User"] = relationship(
+        "User",
+        foreign_keys=[deployed_by],
+        back_populates="deployments",
+    )
+    rolled_back_by_user: Mapped["User | None"] = relationship(
+        "User",
+        foreign_keys=[rolled_back_by],
+    )
 
     __table_args__ = (
         Index("ix_model_deployments_env_active", "environment", "is_active"),

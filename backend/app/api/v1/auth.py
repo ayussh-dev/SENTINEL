@@ -35,7 +35,7 @@ from app.schemas.auth import (
     UserWithTokens,
 )
 
-router = APIRouter(prefix="/auth", tags=["Authentication"])
+router = APIRouter(prefix="", tags=["Authentication"])
 
 
 @router.post("/login", response_model=UserWithTokens)

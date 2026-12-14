@@ -14,7 +14,7 @@ from app.core.security import get_current_active_user
 from app.models.user import User
 from app.schemas.system import HealthCheck, HealthResponse, SystemMetricsResponse
 
-router = APIRouter(prefix="/system", tags=["System"])
+router = APIRouter(prefix="", tags=["System"])
 
 
 @router.get("/health", response_model=HealthResponse)

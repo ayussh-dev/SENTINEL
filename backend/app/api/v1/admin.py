@@ -17,7 +17,7 @@ from app.models.audit import AuditEvent
 from app.models.system_config import SystemConfig
 from app.schemas.auth import UserCreate, UserResponse, UserUpdate
 
-router = APIRouter(prefix="/admin", tags=["Admin"])
+router = APIRouter(prefix="", tags=["Admin"])
 
 
 # User Management

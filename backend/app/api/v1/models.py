@@ -22,7 +22,7 @@ from app.schemas.model import (
     DriftReportResponse,
 )
 
-router = APIRouter(prefix="/models", tags=["Models"])
+router = APIRouter(prefix="", tags=["Models"])
 
 
 @router.get("", response_model=list[ModelVersionResponse])

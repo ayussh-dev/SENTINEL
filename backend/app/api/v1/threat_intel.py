@@ -22,7 +22,7 @@ from app.schemas.threat_intel import (
     TAXIIIngestRequest,
 )
 
-router = APIRouter(prefix="/threat-intel", tags=["Threat Intelligence"])
+router = APIRouter(prefix="", tags=["Threat Intelligence"])
 
 
 @router.get("/indicators", response_model=list[ThreatIndicatorResponse])

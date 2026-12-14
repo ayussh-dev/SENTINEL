@@ -20,7 +20,7 @@ from app.schemas.analysis import (
     AnalysisStatusResponse,
 )
 
-router = APIRouter(prefix="/analyze", tags=["Analysis"])
+router = APIRouter(prefix="", tags=["Analysis"])
 
 
 @router.post("/url", response_model=URLAnalysisResponse, status_code=status.HTTP_202_ACCEPTED)

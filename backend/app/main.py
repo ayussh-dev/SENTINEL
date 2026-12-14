@@ -262,14 +262,21 @@ async def internal_error_handler(request: Request, exc: Exception):
 # API Routes
 # =============================================================================
 
+from app.api import websocket
+from app.api.v1 import evidence
+
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Authentication"])
 app.include_router(analysis.router, prefix="/api/v1/analyze", tags=["Analysis"])
 app.include_router(cases.router, prefix="/api/v1/cases", tags=["Cases"])
+app.include_router(evidence.router, prefix="/api/v1/evidence", tags=["Evidence"])
 app.include_router(graph.router, prefix="/api/v1/graph", tags=["Graph"])
 app.include_router(threat_intel.router, prefix="/api/v1/threat-intel", tags=["Threat Intelligence"])
 app.include_router(models.router, prefix="/api/v1/models", tags=["Models"])
 app.include_router(system.router, prefix="/api/v1/system", tags=["System"])
 app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin"])
+
+# WebSocket routes
+app.include_router(websocket.router, prefix="/ws", tags=["WebSocket"])
 
 
 # =============================================================================

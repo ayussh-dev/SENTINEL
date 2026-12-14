@@ -21,7 +21,7 @@ from app.schemas.graph import (
     GraphSearchResponse,
 )
 
-router = APIRouter(prefix="/graph", tags=["Graph"])
+router = APIRouter(prefix="", tags=["Graph"])
 
 
 @router.get("/nodes/{node_id}", response_model=GraphNodeResponse)

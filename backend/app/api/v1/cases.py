@@ -24,9 +24,9 @@ from app.schemas.case import (
     CaseListResponse,
 )
 from app.schemas.evidence import EvidenceCreate, EvidenceResponse
-from app.schemas.auth import User
+from app.models.user import User
 
-router = APIRouter(prefix="/cases", tags=["Cases"])
+router = APIRouter(prefix="", tags=["Cases"])
 
 
 @router.post("", response_model=CaseResponse, status_code=status.HTTP_201_CREATED)

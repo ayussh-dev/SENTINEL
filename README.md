@@ -12,6 +12,22 @@
 
 ---
 
+## 📸 Screenshots
+
+### Login
+![Login](docs/screenshots/login.png)
+
+### Security Dashboard
+![Security Dashboard](docs/screenshots/dashboard.png)
+
+### Threat Scanner
+![Threat Scanner](docs/screenshots/threat-scanner.png)
+
+### Graph Explorer
+![Graph Explorer](docs/screenshots/graph-explorer.png)
+
+---
+
 ## 🎯 Project Overview
 
 SENTINEL addresses the need for intelligent, evidence-based threat analysis by providing six integrated intelligence modules:
@@ -141,7 +157,7 @@ poetry run uvicorn app.main:app --reload --port 8000
 cd frontend
 npm install
 npm run dev
-# UI at http://localhost:3000
+# UI at http://localhost:5173
 ```
 
 ### Environment Variables
@@ -313,7 +329,7 @@ docker-compose -f docker-compose.test.yml up --abort-on-container-exit
 | **Redis** | ✅ Working | Cache, queue, rate limiting |
 | **Backend APIs** | ✅ Working | Auth, Cases, Evidence, Graph, Threat Intel |
 | **Frontend Auth** | ✅ Working | Login, register, protected routes |
-| **Frontend Pages** | 🔄 Partial | Dashboard, Cases, Graph, Models, Settings |
+| **Frontend Pages** | 🔄 Partial | Dashboard, Threat Scanner, Graph Explorer, Models, Settings |
 | **URL Engine** | 🔄 Partial | XGBoost + Char-CNN scaffolded |
 | **Message Engine** | 🔄 Partial | DistilBERT + TF-IDF scaffolded |
 | **Transaction Engine** | 🔄 Partial | Isolation Forest + XGBoost scaffolded |

@@ -219,3 +219,8 @@ temp/
 *.swp
 *.swo
 *~
+# Local Docker secrets and installers
+.env.docker
+postgresql-15.4-1-windows-x64.exe
+
+docker-compose.override.yml

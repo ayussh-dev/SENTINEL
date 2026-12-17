@@ -8,8 +8,6 @@ import {
   AlertTriangle,
   CheckCircle,
   Clock,
-  RefreshCw,
-  ChevronDown,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'react-hot-toast';
@@ -68,7 +66,6 @@ interface ModelListResponse {
 }
 
 export function ModelMonitoringPage() {
-  const queryClient = useQueryClient();
   const [selectedModule, setSelectedModule] = useState<string | null>(null);
   const [selectedVersion, setSelectedVersion] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'metrics' | 'drift' | 'versions'>('overview');
@@ -90,19 +87,7 @@ export function ModelMonitoringPage() {
     enabled: !!selectedModule,
   });
 
-  const _promoteMutation = useMutation({
-    mutationFn: (data: { module: string; version: string; stage: string }) =>
-      api.promoteModel(data.module, data.version, { stage: data.stage, config: {} }),
-    onSuccess: () => {
-      toast.success('Model promoted');
-      queryClient.invalidateQueries({ queryKey: ['models'] });
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Promotion failed');
-    },
-  });
-
-  const modules = modelsData?.data || [];
+const modules = modelsData?.data || [];
   const allVersions = selectedModule
     ? modules.find(m => m.module_name === selectedModule)?.versions || []
     : [];
@@ -215,7 +200,7 @@ export function ModelMonitoringPage() {
             <ModelOverviewTab moduleName={selectedModule!} version={selectedVersion} />
           )}
           {activeTab === 'metrics' && metricsData && (
-            <ModelMetricsTab metrics={metricsData.data} />
+            <ModelMetricsTab metrics={metricsData} />
           )}
           {activeTab === 'drift' && driftData && (
             <DriftTab driftReports={driftData.data} />
@@ -286,29 +271,25 @@ function ModelOverviewTab({ moduleName, version }: { moduleName: string; version
           title="Precision"
           value={`${(model.metrics?.precision * 100).toFixed(1)}%`}
           icon={<CheckCircle className="w-5 h-5 text-green-600" />}
-          color="text-green-600"
           bgColor="bg-green-100 dark:bg-green-900/30"
         />
         <StatCard
           title="Recall"
           value={`${(model.metrics?.recall * 100).toFixed(1)}%`}
           icon={<TrendingUp className="w-5 h-5 text-blue-600" />}
-          color="text-blue-600"
-          bgColor="bg-blue-100 dark:bg-blue-900/30"
+                    bgColor="bg-blue-100 dark:bg-blue-900/30"
         />
         <StatCard
           title="F1 Score"
           value={`${(model.metrics?.f1 * 100).toFixed(1)}%`}
           icon={<BarChart3 className="w-5 h-5 text-purple-600" />}
-          color="text-purple-600"
           bgColor="bg-purple-100 dark:bg-purple-900/30"
         />
         <StatCard
           title="PR-AUC"
           value={`${(model.metrics?.pr_auc * 100).toFixed(1)}%`}
           icon={<BarChart3 className="w-5 h-5 text-sentinel-600" />}
-          color="text-sentinel-600"
-          bgColor="bg-sentinel-100 dark:bg-sentinel-900/30"
+                    bgColor="bg-sentinel-100 dark:bg-sentinel-900/30"
         />
       </div>
 
@@ -373,14 +354,14 @@ function ModelMetricsTab({ metrics }: { metrics: ModelMetrics }) {
 
       {/* Latency Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <StatCard title="Avg Latency" value={`${metrics.avg_latency_ms}ms`} icon={<Clock className="w-5 h-5 text-sentinel-600" />} color="text-sentinel-600" bgColor="bg-sentinel-100 dark:bg-sentinel-900/30" />
-        <StatCard title="P95 Latency" value={`${metrics.p95_latency_ms}ms`} icon={<TrendingUp className="w-5 h-5 text-orange-600" />} color="text-orange-600" bgColor="bg-orange-100 dark:bg-orange-900/30" />
-        <StatCard title="P99 Latency" value={`${metrics.p99_latency_ms}ms`} icon={<AlertTriangle className="w-5 h-5 text-red-600" />} color="text-red-600" bgColor="bg-red-100 dark:bg-red-900/30" />
+        <StatCard title="Avg Latency" value={`${metrics.avg_latency_ms}ms`} icon={<Clock className="w-5 h-5 text-sentinel-600" />}  bgColor="bg-sentinel-100 dark:bg-sentinel-900/30" />
+        <StatCard title="P95 Latency" value={`${metrics.p95_latency_ms}ms`} icon={<TrendingUp className="w-5 h-5 text-orange-600" />}  bgColor="bg-orange-100 dark:bg-orange-900/30" />
+        <StatCard title="P99 Latency" value={`${metrics.p99_latency_ms}ms`} icon={<AlertTriangle className="w-5 h-5 text-red-600" />}  bgColor="bg-red-100 dark:bg-red-900/30" />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <StatCard title="Avg Confidence" value={`${(metrics.avg_confidence * 100).toFixed(1)}%`} icon={<CheckCircle className="w-5 h-5 text-green-600" />} color="text-green-600" bgColor="bg-green-100 dark:bg-green-900/30" />
-        <StatCard title="Total Predictions" value={metrics.prediction_count.toLocaleString()} icon={<BarChart3 className="w-5 h-5 text-blue-600" />} color="text-blue-600" bgColor="bg-blue-100 dark:bg-blue-900/30" />
+        <StatCard title="Avg Confidence" value={`${(metrics.avg_confidence * 100).toFixed(1)}%`} icon={<CheckCircle className="w-5 h-5 text-green-600" />}  bgColor="bg-green-100 dark:bg-green-900/30" />
+        <StatCard title="Total Predictions" value={metrics.prediction_count.toLocaleString()} icon={<BarChart3 className="w-5 h-5 text-blue-600" />}  bgColor="bg-blue-100 dark:bg-blue-900/30" />
       </div>
 
       {/* Latency Distribution Placeholder */}
@@ -404,9 +385,9 @@ function DriftTab({ driftReports }: { driftReports: DriftReport[] }) {
     <div className="space-y-6">
       {/* Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <StatCard title="Total Checks" value={allDrifts.length} icon={<BarChart3 className="w-5 h-5 text-sentinel-600" />} color="text-sentinel-600" bgColor="bg-sentinel-100 dark:bg-sentinel-900/30" />
-        <StatCard title="Drift Detected" value={detectedDrifts.length} icon={<AlertTriangle className="w-5 h-5 text-red-600" />} color="text-red-600" bgColor="bg-red-100 dark:bg-red-900/30" />
-        <StatCard title="Clean" value={allDrifts.length - detectedDrifts.length} icon={<CheckCircle className="w-5 h-5 text-green-600" />} color="text-green-600" bgColor="bg-green-100 dark:bg-green-900/30" />
+        <StatCard title="Total Checks" value={allDrifts.length} icon={<BarChart3 className="w-5 h-5 text-sentinel-600" />}  bgColor="bg-sentinel-100 dark:bg-sentinel-900/30" />
+        <StatCard title="Drift Detected" value={detectedDrifts.length} icon={<AlertTriangle className="w-5 h-5 text-red-600" />}  bgColor="bg-red-100 dark:bg-red-900/30" />
+        <StatCard title="Clean" value={allDrifts.length - detectedDrifts.length} icon={<CheckCircle className="w-5 h-5 text-green-600" />}  bgColor="bg-green-100 dark:bg-green-900/30" />
       </div>
 
       {/* Drift Reports Table */}
@@ -546,7 +527,7 @@ function VersionsTab({ moduleName, versions }: { moduleName: string; versions: a
   );
 }
 
-function StatCard({ title, value, icon, color, bgColor }: { title: string; value: string | number; icon: React.ReactNode; color: string; bgColor: string }) {
+function StatCard({ title, value, icon, bgColor }: { title: string; value: string | number; icon: React.ReactNode; bgColor: string }) {
   return (
     <div className="stat-card">
       <div className="flex items-start justify-between">

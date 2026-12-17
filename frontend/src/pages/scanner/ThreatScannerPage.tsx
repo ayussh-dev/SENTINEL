@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../../services/api';
-import { useAuth } from '../../contexts/AuthContext';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { clsx } from 'clsx';
 import {
@@ -26,24 +25,24 @@ import { toast } from 'react-hot-toast';
 const urlSchema = z.object({
   url: z.string().url('Invalid URL format'),
   options: z.object({
-    follow_redirects: z.boolean().default(true),
-    max_redirects: z.number().default(5),
-    timeout_seconds: z.number().default(10),
-    check_threat_intel: z.boolean().default(true),
-    extract_cert: z.boolean().default(false),
-  }).default({ follow_redirects: true, max_redirects: 5, timeout_seconds: 10, check_threat_intel: true, extract_cert: false }),
+    follow_redirects: z.boolean(),
+    max_redirects: z.number(),
+    timeout_seconds: z.number(),
+    check_threat_intel: z.boolean(),
+    extract_cert: z.boolean(),
+  }),
 });
 
 const messageSchema = z.object({
   content: z.string().min(1, 'Message content is required').max(50000, 'Content too long'),
-  content_type: z.enum(['email', 'sms']).default('email'),
-  headers: z.record(z.string()).default({}),
+  content_type: z.enum(['email', 'sms']),
+  headers: z.record(z.string(), z.string()),
   options: z.object({
-    extract_urls: z.boolean().default(true),
-    analyze_urls: z.boolean().default(true),
-    ner_model: z.string().default('en_core_web_sm'),
-    check_threat_intel: z.boolean().default(true),
-  }).default({ extract_urls: true, analyze_urls: true, ner_model: 'en_core_web_sm', check_threat_intel: true }),
+    extract_urls: z.boolean(),
+    analyze_urls: z.boolean(),
+    ner_model: z.string(),
+    check_threat_intel: z.boolean(),
+  }),
 });
 
 const transactionSchema = z.object({
@@ -51,32 +50,32 @@ const transactionSchema = z.object({
     txn_id: z.string(),
     account_id: z.string(),
     amount: z.number(),
-    currency: z.string().default('USD'),
+    currency: z.string(),
     timestamp: z.string(),
     txn_type: z.enum(['debit', 'credit', 'transfer', 'payment', 'withdrawal', 'deposit']),
-    status: z.string().default('completed'),
-    merchant_name: z.string().optional(),
-    merchant_category: z.string().optional(),
-    merchant_country: z.string().optional(),
-    counterparty_account: z.string().optional(),
-    counterparty_name: z.string().optional(),
-    counterparty_country: z.string().optional(),
-    channel: z.string().optional(),
-    device_fingerprint: z.string().optional(),
-    ip_address: z.string().optional(),
+    status: z.string(),
+    merchant_name: z.string(),
+    merchant_category: z.string(),
+    merchant_country: z.string(),
+    counterparty_account: z.string(),
+    counterparty_name: z.string(),
+    counterparty_country: z.string(),
+    channel: z.string(),
+    device_fingerprint: z.string(),
+    ip_address: z.string(),
   })).min(1, 'At least one transaction required'),
   account_profile: z.object({
     account_id: z.string(),
-    type: z.string().default('checking'),
+    type: z.string(),
     institution: z.string(),
-    currency: z.string().default('USD'),
-    kyc_status: z.string().default('verified'),
-    historical_transactions: z.number().default(0),
+    currency: z.string(),
+    kyc_status: z.string(),
+    historical_transactions: z.number(),
   }),
   options: z.object({
-    models: z.array(z.string()).default(['isolation_forest', 'xgboost']),
-    threshold_percentile: z.number().default(95),
-  }).default({ models: ['isolation_forest', 'xgboost'], threshold_percentile: 95 }),
+    models: z.array(z.string()),
+    threshold_percentile: z.number(),
+  }),
 });
 
 type UrlFormData = z.infer<typeof urlSchema>;
@@ -98,7 +97,7 @@ interface AnalysisResult {
 export function ThreatScannerPage() {
   const [activeTab, setActiveTab] = useState<AnalysisType>('url');
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
-  const [isPolling, setIsPolling] = useState(false);
+  const [, setIsPolling] = useState(false);
   const [pollInterval, setPollInterval] = useState<ReturnType<typeof setInterval> | null>(null);
 
   // URL Form
@@ -565,6 +564,15 @@ export function ThreatScannerPage() {
                       timestamp: new Date().toISOString(),
                       txn_type: 'debit',
                       status: 'completed',
+                      merchant_name: '',
+                      merchant_category: '',
+                      merchant_country: '',
+                      counterparty_account: '',
+                      counterparty_name: '',
+                      counterparty_country: '',
+                      channel: '',
+                      device_fingerprint: '',
+                      ip_address: '',
                     })}
                     className="btn-secondary text-sm"
                   >

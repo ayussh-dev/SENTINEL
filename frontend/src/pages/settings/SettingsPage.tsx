@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../../services/api';
+import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
 import { clsx } from 'clsx';
 import {
@@ -17,10 +16,8 @@ import {
   Loader2,
   Save,
   AlertCircle,
-  CheckCircle,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 
 const profileSchema = z.object({
   full_name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -37,16 +34,16 @@ const passwordSchema = z.object({
 });
 
 const notificationSchema = z.object({
-  email_notifications: z.boolean().default(true),
-  case_updates: z.boolean().default(true),
-  threat_alerts: z.boolean().default(true),
-  weekly_reports: z.boolean().default(false),
+  email_notifications: z.boolean(),
+  case_updates: z.boolean(),
+  threat_alerts: z.boolean(),
+  weekly_reports: z.boolean(),
 });
 
 const appearanceSchema = z.object({
-  theme: z.enum(['light', 'dark', 'system']).default('system'),
-  compact_mode: z.boolean().default(false),
-  animations: z.boolean().default(true),
+  theme: z.enum(['light', 'dark', 'system']),
+  compact_mode: z.boolean(),
+  animations: z.boolean(),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -56,7 +53,6 @@ type AppearanceFormData = z.infer<typeof appearanceSchema>;
 
 export function SettingsPage() {
   const { user, refreshUser } = useAuth();
-  const queryClient = useQueryClient();
 
   const profileForm = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
@@ -123,7 +119,7 @@ export function SettingsPage() {
     onSuccess: (data) => {
       if (data.theme !== 'system') {
         document.documentElement.classList.toggle('dark', data.theme === 'dark');
-        localStorage.setItem('darkMode', data.theme === 'dark');
+        localStorage.setItem('darkMode', String(data.theme === 'dark'));
       }
       toast.success('Appearance settings saved');
     },
@@ -394,7 +390,7 @@ function AppearanceTab({ form, mutation }: { form: any; mutation: any }) {
     mutation.mutate(data);
     if (data.theme !== 'system') {
       document.documentElement.classList.toggle('dark', data.theme === 'dark');
-      localStorage.setItem('darkMode', data.theme === 'dark');
+      localStorage.setItem('darkMode', String(data.theme === 'dark'));
     }
   };
 
